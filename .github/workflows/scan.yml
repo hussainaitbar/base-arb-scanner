@@ -1,0 +1,25 @@
+name: Base Arb Scanner
+
+on:
+  schedule:
+    - cron: '*/15 * * * *' # Runs every 15 minutes
+  workflow_dispatch:       # Lets you trigger it manually
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - name: Run 1 scan cycle
+        run: |
+          node -e '
+            const fs = require("fs");
+            let code = fs.readFileSync("bot.js", "utf8");
+            code = code.replace("setInterval(scan, POLL_INTERVAL_MS);", "");
+            fs.writeFileSync("bot.js", code);
+          '
+          node bot.js
