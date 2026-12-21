@@ -23,3 +23,14 @@ jobs:
             fs.writeFileSync("bot.js", code);
           '
           node bot.js
+      - name: Send Telegram alert if profitable hit found
+        if: hashFiles('arb-hits.log') != ''
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MSG=$(cat arb-hits.log)
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=Base Arb Hit!
+          ${MSG}"
