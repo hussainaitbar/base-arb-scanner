@@ -2,8 +2,11 @@ name: Base Arb Scanner
 
 on:
   schedule:
-    - cron: '*/15 * * * *' # Runs every 15 minutes
-  workflow_dispatch:       # Lets you trigger it manually
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   scan:
@@ -14,7 +17,7 @@ jobs:
         with:
           node-version: '20'
       - run: npm install
-      - name: Run 1 scan cycle
+      - name: Run 1 scan cycle and log summary
         run: |
           node -e '
             const fs = require("fs");
@@ -22,7 +25,22 @@ jobs:
             code = code.replace("setInterval(scan, POLL_INTERVAL_MS);", "");
             fs.writeFileSync("bot.js", code);
           '
-          node bot.js
+          node bot.js | tee scan_out.txt
+          TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M:%S")
+          WETH=$(grep "\[WETH\] Best:" scan_out.txt | tr ',' ' ' || true)
+          CBBTC=$(grep "\[cbBTC\] Best:" scan_out.txt | tr ',' ' ' || true)
+          HITS=$(grep -c "\[PROFITABLE\]" scan_out.txt || true)
+          if [ ! -f history.csv ]; then
+            echo "Timestamp (UTC),Hits,WETH Best,cbBTC Best" > history.csv
+          fi
+          echo "${TIMESTAMP},${HITS},${WETH},${CBBTC}" >> history.csv
+      - name: Commit history.csv
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add history.csv
+          git commit -m "Update scan history" || exit 0
+          git push
       - name: Send Telegram alert if profitable hit found
         if: hashFiles('arb-hits.log') != ''
         env:
