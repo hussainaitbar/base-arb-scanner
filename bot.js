@@ -19,7 +19,7 @@ const UNI_QUOTER_V2   = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a";
 const SUSHI_QUOTER_V2 = "0xb1E835Dc2785b52265711e17fCCb0fd018226a6e";
 const AERO_QUOTER     = "0x254cF9E1E6e233aa1AC962CB9B05b2cfeAaE15b0";
 
-const BORROW_SIZES_USDC = [100, 500, 1000];
+const BORROW_SIZES_USDC = [500, 1000, 2500, 5000];
 const PAIRS = [
   { name: "WETH",  target: TOKENS.WETH.addr },
   { name: "cbBTC", target: TOKENS.cbBTC.addr },
@@ -30,7 +30,7 @@ const UNI_FEE_TIERS   = [100, 500, 3000];
 const SUSHI_FEE_TIERS = [100, 500, 3000];
 const AERO_TICK_SPACINGS = [1, 50, 100, 200];
 
-const MIN_PROFIT_USDC = 0.25;
+const MIN_PROFIT_USDC = 0.50;
 
 const V3_QUOTER_ABI = [
   "function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) external returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)"
