@@ -70,6 +70,19 @@ async function quoteAero(tokenIn, tokenOut, amountIn, tickSpacing) {
   }
 }
 
+const EST_GAS_UNITS = 350000n; // Balancer flash loan + 2 V3 swaps on Base
+
+async function getGasCostUsd(ethPriceUsd = 3000) {
+  try {
+    const feeData = await provider.getFeeData();
+    const gasPrice = feeData.gasPrice || 1000000n; // fallback 0.001 gwei
+    const ethCost = Number(ethers.formatEther(gasPrice * EST_GAS_UNITS));
+    return ethCost * ethPriceUsd;
+  } catch {
+    return 0.02; // conservative fallback in USD
+  }
+}
+
 async function scan() {
   totalScans++;
   let blockNumber;
@@ -81,6 +94,9 @@ async function scan() {
   }
 
   console.log(`\n[${new Date().toLocaleTimeString()}] Block #${blockNumber} (Scan #${totalScans} | Hits: ${totalHits})`);
+
+  const gasCostUsd = await getGasCostUsd();
+  console.log(`  [Gas] Est. flash-arb cost: ${gasCostUsd.toFixed(4)} (${EST_GAS_UNITS.toString()} gas)`);
 
   for (const pair of PAIRS) {
     let bestSpread = -Infinity;
@@ -129,7 +145,8 @@ async function scan() {
 
     function record(block, pairName, size, buy, sellLabel, outUsdc, amountIn) {
       if (!outUsdc) return;
-      const net = Number(ethers.formatUnits(outUsdc - amountIn, 6));
+      const gross = Number(ethers.formatUnits(outUsdc - amountIn, 6));
+      const net = gross - gasCostUsd;
       const label = `$${size} | ${buy.dex}(${buy.tag})->${sellLabel}`;
       if (net > bestSpread) {
         bestSpread = net;
@@ -137,7 +154,7 @@ async function scan() {
       }
       if (net >= MIN_PROFIT_USDC) {
         totalHits++;
-        const msg = `[PROFITABLE] Block #${block} | ${pairName} | ${label} | Net: +$${net.toFixed(4)}`;
+        const msg = `[PROFITABLE] Block #${block} | ${pairName} | ${label} | Gross: +${gross.toFixed(4)} | Gas: -${gasCostUsd.toFixed(4)} | Net: +${net.toFixed(4)}`;
         console.log(`  >>> ${msg}`);
         fs.appendFileSync(LOG_FILE, `${new Date().toISOString()} ${msg}\n`);
       }
