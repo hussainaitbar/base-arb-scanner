@@ -162,3 +162,4 @@ Timestamp (UTC),Hits,WETH Best,cbBTC Best
 2026-12-25 22:01:16,0,  [WETH] Best: $500 | Uni(0.01%)->Aero(ts100) | Net: $-0.2336,  [cbBTC] Best: $500 | Uni(0.05%)->Aero(ts100) | Net: $-0.7625
 2026-12-25 22:11:05,0,  [WETH] Best: $500 | Uni(0.01%)->Aero(ts100) | Net: $-0.2386,  [cbBTC] Best: $500 | Aero(ts100)->Uni(0.05%) | Net: $-0.6293
 2026-12-25 22:21:07,0,  [WETH] Best: $500 | Uni(0.01%)->Aero(ts100) | Net: $-0.3167,  [cbBTC] Best: $500 | Uni(0.05%)->Aero(ts100) | Net: $-0.6748
+2026-12-25 22:31:04,0,  [WETH] Best: $500 | Aero(ts100)->Uni(0.01%) | Net: $-0.3732,  [cbBTC] Best: $500 | Uni(0.05%)->Aero(ts100) | Net: $-0.8640
